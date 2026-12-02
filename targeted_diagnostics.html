@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wikipedia targeted discovery diagnostics</title>
+<style>body{font:16px system-ui,sans-serif;max-width:850px;margin:35px auto;padding:0 18px;line-height:1.5}section{border:1px solid #999;border-radius:8px;padding:16px;margin:16px 0}button,input,select,textarea{font:inherit;padding:7px;margin:4px 0}button{margin-right:6px}textarea{width:100%;box-sizing:border-box;min-height:250px;font:13px monospace}#status{white-space:pre-wrap;overflow-wrap:anywhere}small{display:block}label{margin-right:12px}input{width:95px}</style>
+<script>
+const MIN_LENGTH = 1800, META_BATCH_SIZE = 50, API_TIMEOUT_MS = 12000, API_RETRIES = 2;
+    const BANNED_KEYWORDS = [
+      "porn", "sexual", "nudity", "nsfw", "fetish", "hentai", "genital", "erotic",
+      "murder", "rape", "terrorist", "cartel", "assault", "execution", "abuse",
+      "torture", "incest", "slavery", "necrophilia"
+    ];
+
+    function escapeRegex(text) {
+      return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    const BANNED_KEYWORD_PATTERNS = BANNED_KEYWORDS.map(keyword =>
+      new RegExp(
+        `(?:^|[^\\p{L}\\p{N}])${escapeRegex(keyword)}(?:$|[^\\p{L}\\p{N}])`,
+        "iu"
+      )
+    );
+
+    function hasBannedKeyword(title) {
+      return BANNED_KEYWORD_PATTERNS.some(pattern => pattern.test(title));
+    }
+
+    const BANNED_CATEGORIES = [
+      "football", "basketball", "rugby", "album", "songs", "mixtape",
+      "cricketer", "television", "soap opera", "anime", "manga",
+      "pornography", "wrestler", "wrestling"
+    ];
+
+    // Fixed alternation grouping so word boundaries apply to every alternative.
+    const BLOCKED_PATTERNS = [
+      /\b\d{4}–\d{2,4}\b/,
+      /\b(?:season|cup|league|tournament)\b/i,
+      /\b(?:match|final|fixture|semifinal)\b/i,
+      /\b(?:at|in)\s+\d{4}\b/i,
+      /\bdisambiguation\b/i,
+      /^list of\b/i,
+      /\b(?:presidential|parliamentary|election)\b/i,
+      /\b(?:games|heat|medal|pole vault)\b/i
+    ];
+
+
+    /* ============================================================
+       4. CATEGORY BOOSTING
+    ============================================================ */
+
+    const BOOSTED_CATEGORY_KEYWORDS = [
+      "physics",
+      "mathematics",
+      "chemistry",
+      "biology",
+      "medicine",
+      "neuroscience",
+      "cognitive science",
+      "astronomy",
+      "astrophysics",
+      "geology",
+      "earth science",
+      "volcano",
+      "climate",
+      "meteorology",
+      "natural phenomenon",
+      "philosophy",
+      "epistemology",
+      "logic",
+      "scientific law",
+      "scientific principle",
+      "effect",
+      "theorem",
+      "conjecture",
+      "paradox",
+      "unsolved problem",
+      "history of science",
+      "history of mathematics",
+      "systems theory",
+      "complex systems",
+      "statistical mechanics",
+      "information theory",
+      "thermodynamics",
+      "network theory"
+    ];
+
+    function computeBoostScore(meta) {
+      if (!meta.categories || meta.categories.length === 0) return 0;
+
+      let score = 0;
+
+      for (const cat of meta.categories) {
+        for (const kw of BOOSTED_CATEGORY_KEYWORDS) {
+          if (cat.includes(kw)) score++;
+        }
+      }
+
+      return score;
+    }
+
+
+    /* ============================================================
+       5. GENERAL HELPERS
+    ============================================================ */
+
+    function titleKey(title) {
+      return String(title || "").trim().normalize("NFKC").toLowerCase();
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function setStatus(message) {
+      const el = document.getElementById("status");
+      if (el) el.textContent = message;
+    }
+
+    function formatError(error) {
+      if (error instanceof Error) return `${error.name}: ${error.message}`;
+      return String(error);
+    }
+
+    function showFatalError(error) {
+      console.error("Wikipedia homepage error:", error);
+      setStatus(
+        "❌ Wikipedia homepage failed.\n\n" +
+        formatError(error) +
+        "\n\nOpen the browser console for technical details."
+      );
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], {
+        type: "application/json"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    }
+
+    class WikiApiError extends Error {
+      constructor(message, cause = null) {
+        super(message);
+        this.name = "WikiApiError";
+        this.cause = cause;
+      }
+    }
+
+    let lastRequestStarted = 0;
+    let stopRequested = false;
+    let requestCount = 0;
+    function checkStop() {
+      if (stopRequested) throw new Error("Stopped by user");
+    }
+    async function fetchJsonWithRetry(url, label) {
+      let lastError;
+      const target = new URL(url);
+      target.searchParams.set("maxlag", "5");
+      for (let attempt = 0; attempt <= API_RETRIES; attempt++) {
+        checkStop();
+        await sleep(Math.max(0, 1000 - (Date.now() - lastRequestStarted)));
+        checkStop();
+        lastRequestStarted = Date.now();
+        requestCount++;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+        let delay = 5000 * 2 ** attempt;
+        try {
+          const clientUrl = location.protocol === "https:" || location.protocol === "http:"
+            ? location.origin + location.pathname : "";
+          const response = await fetch(target, {
+            signal: controller.signal,
+            headers: {"Api-User-Agent": "SmartWikipediaTargetedDiagnostics/1.0" + (clientUrl ? ` (${clientUrl})` : "")}
+          });
+          if (!response.ok) {
+            const retryAfter = response.headers.get("Retry-After");
+            if (retryAfter) {
+              const ms = /^\d+$/.test(retryAfter) ? Number(retryAfter) * 1000 : Date.parse(retryAfter) - Date.now();
+              if (Number.isFinite(ms)) delay = Math.max(delay, ms);
+            }
+            const error = new WikiApiError(`${label}: HTTP ${response.status}`);
+            if (response.status >= 400 && response.status < 500 && response.status !== 429) error.permanent = true;
+            throw error;
+          }
+          const data = await response.json();
+          if (data?.error) throw new WikiApiError(`${label}: ${data.error.code}: ${data.error.info || ""}`);
+          checkStop();
+          return data;
+        } catch (error) {
+          lastError = error;
+          if (error.permanent || stopRequested) throw error;
+        } finally { clearTimeout(timeout); }
+        if (attempt < API_RETRIES) {
+          setStatus(`${label}: retrying after API/network error (${formatError(lastError)}).`);
+          // Check stop regularly during a potentially long Retry-After delay.
+          const until = Date.now() + delay;
+          while (Date.now() < until) { checkStop(); await sleep(Math.min(500, until - Date.now())); }
+        }
+      }
+      throw lastError || new WikiApiError(`${label}: request failed`);
+    }
+
+    function resolveAlias(title, aliasMap) {
+      let current = title;
+
+      for (let i = 0; i < 10; i++) {
+        const next = aliasMap.get(current);
+        if (!next || next === current) break;
+        current = next;
+      }
+
+      return current;
+    }
+
+    async function fetchMetaChunk(titles) {
+      const metaByResolvedTitle = new Map();
+      const aliasMap = new Map();
+      let continuation = null;
+
+      do {
+        const params = {
+          action: "query",
+          format: "json",
+          formatversion: "2",
+          prop: "categories|info",
+          titles: titles.join("|"),
+          cllimit: "max",
+          redirects: "1",
+          origin: "*"
+        };
+
+        if (continuation) {
+          Object.assign(params, continuation);
+        }
+
+        const url = "https://en.wikipedia.org/w/api.php?" + new URLSearchParams(params);
+        const data = await fetchJsonWithRetry(url, "Article metadata request");
+
+        if (!Array.isArray(data?.query?.pages)) {
+          throw new WikiApiError("Article metadata request returned an unexpected response.");
+        }
+
+        for (const item of data.query.normalized || []) {
+          aliasMap.set(item.from, item.to);
+        }
+
+        for (const item of data.query.redirects || []) {
+          aliasMap.set(item.from, item.to);
+        }
+
+        for (const page of data.query.pages) {
+          if (!page?.title) continue;
+
+          const existing = metaByResolvedTitle.get(page.title) || {
+            categories: [],
+            length: 0,
+            missing: false, pageid: null, namespace: null
+          };
+
+          if (Number.isInteger(page.pageid)) existing.pageid = page.pageid;
+          if (Number.isInteger(page.ns)) existing.namespace = page.ns;
+          if (Number.isFinite(page.length)) {
+            existing.length = page.length;
+          }
+
+          if (page.missing === true) {
+            existing.missing = true;
+          }
+
+          if (Array.isArray(page.categories)) {
+            for (const category of page.categories) {
+              if (category?.title) {
+                existing.categories.push(category.title.toLowerCase());
+              }
+            }
+          }
+
+          metaByResolvedTitle.set(page.title, existing);
+        }
+
+        continuation = data.continue || null;
+      } while (continuation);
+
+      const result = new Map();
+
+      for (const originalTitle of titles) {
+        const resolvedTitle = resolveAlias(originalTitle, aliasMap);
+        const meta = metaByResolvedTitle.get(resolvedTitle) ||
+                     metaByResolvedTitle.get(originalTitle);
+
+        if (!meta) {
+          // This is a valid API response with no matching page, not a network failure.
+          result.set(originalTitle, {
+            categories: [],
+            length: 0,
+            missing: true, resolvedTitle, pageid: null, namespace: null
+          });
+          continue;
+        }
+
+        result.set(originalTitle, {
+          categories: [...new Set(meta.categories)],
+          length: meta.length,
+          missing: meta.missing, resolvedTitle, pageid: meta.pageid, namespace: meta.namespace
+        });
+      }
+
+      return result;
+    }
+
+    async function fetchMetaBatch(titles) {
+      const uniqueTitles = [];
+      const seen = new Set();
+
+      for (const title of titles) {
+        const key = titleKey(title);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        uniqueTitles.push(title);
+      }
+
+      const allMeta = new Map();
+
+      for (let i = 0; i < uniqueTitles.length; i += META_BATCH_SIZE) {
+        const chunk = uniqueTitles.slice(i, i + META_BATCH_SIZE);
+        const chunkMeta = await fetchMetaChunk(chunk);
+
+        for (const [title, meta] of chunkMeta) {
+          allMeta.set(title, meta);
+        }
+      }
+
+      return allMeta;
+    }
+
+    function matchedBoostKeywords(categories) {
+      const counts = Object.create(null);
+      for (const cat of categories) {
+        for (const kw of BOOSTED_CATEGORY_KEYWORDS) {
+          if (cat.includes(kw)) counts[kw] = (counts[kw] || 0) + 1;
+        }
+      }
+      return counts;
+    }
+const DEFAULT_SEEDS = {
+  "Physics": ["Classical mechanics", "Quantum mechanics", "Thermodynamics", "Optics"],
+  "Mathematics": ["Number theory", "Probability theory", "Graph theory", "Linear algebra"],
+  "Chemistry and materials": ["Chemical reactions", "Physical chemistry", "Materials science", "Crystallography"],
+  "Biology and medicine": ["Cell biology", "Evolutionary biology", "Physiology", "Pathology"],
+  "Mind and cognition": ["Cognitive science", "Memory", "Neuroscience", "Perception"],
+  "Astronomy and earth science": ["Astrophysics", "Planetary science", "Geology", "Atmospheric sciences"],
+  "Philosophy and reasoning": ["Epistemology", "Philosophy of mind", "Logic", "Philosophy of science"],
+  "Systems and information": ["Complex systems", "Information theory", "Control theory", "Dynamical systems"]
+};
+const MAX_CATEGORY_PAGES = 3;
+const MAX_CHILDREN = 2;
+let activeRun = false, currentRun = null;
+
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function parseSeeds(text) {
+  const groups = new Map();
+  const seen = new Set();
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const pieces = line.split('|').map(x => x.trim());
+    if (pieces.length !== 2 || !pieces.every(Boolean)) throw new Error(`Invalid seed: ${line}`);
+    const [family, raw] = pieces;
+    const category = 'Category:' + raw.replace(/^category:\s*/i, '');
+    const key = titleKey(category);
+    if (seen.has(key)) throw new Error(`Duplicate seed: ${category}`);
+    seen.add(key);
+    if (!groups.has(family)) groups.set(family, []);
+    groups.get(family).push(category);
+  }
+  if (!seen.size || seen.size > 64) throw new Error('Enter 1–64 distinct seeds.');
+  return groups;
+}
+function skipBranch(title) {
+  // Structural pruning only: leave biography/stub filtering to the experiment.
+  return /(?:^category:(?:wikipedia|articles |all |pages |lists of )|\bby (?:country|nationality|continent|year|decade|century|language)\b|\bstub(?:s| categories)?$|\btemplates$)/i.test(title);
+}
+async function categoryMembers(category, type, cache) {
+  const key = `${titleKey(category)}|${type}`;
+  if (cache.has(key)) return cache.get(key);
+  let continuation = null, members = [], pages = 0;
+  do {
+    checkStop();
+    const params = {action:'query', format:'json', formatversion:'2', origin:'*',
+      list:'categorymembers', cmtitle:category, cmtype:type,
+      cmnamespace:type === 'subcat' ? '14' : '0|14',
+      cmprop:'ids|title|type', cmlimit:'500'};
+    if (continuation) Object.assign(params, continuation);
+    const data = await fetchJsonWithRetry('https://en.wikipedia.org/w/api.php?' + new URLSearchParams(params), `Category ${category}`);
+    if (!Array.isArray(data?.query?.categorymembers)) throw new Error(`Unexpected category response: ${category}`);
+    members.push(...data.query.categorymembers);
+    continuation = data.continue || null;
+    pages++;
+  } while (continuation && pages < MAX_CATEGORY_PAGES);
+  const result = {members, complete: !continuation, pages};
+  cache.set(key, result);
+  return result;
+}
+async function exploreSeed(root, family, depth, listingCache, run) {
+  const seen = new Set(), buckets = [];
+  async function visit(path, level) {
+    const category = path.at(-1), key = titleKey(category);
+    if (seen.has(key)) return [];
+    seen.add(key);
+    checkStop();
+    setStatus(`Exploring ${family}: ${category}\n${run.records.length}/${run.requested} candidates • ${requestCount} API requests`);
+    const all = await categoryMembers(category, 'page|subcat', listingCache);
+    const articles = all.complete ? all.members.filter(x => x.ns === 0 && x.title) : [];
+    if (articles.length) buckets.push({path, members:shuffle(articles)});
+    let subs = [], subcategoriesComplete = null;
+    if (level < depth) {
+      const sublist = all.complete ? all : await categoryMembers(category, 'subcat', listingCache);
+      subcategoriesComplete = sublist.complete;
+      if (sublist.complete) subs = sublist.members.filter(x => x.ns === 14 && x.title);
+    }
+    const eligible = subs.filter(x => !skipBranch(x.title) && !seen.has(titleKey(x.title)));
+    run.categoryExploration.push({family, root, category, path, depth:level,
+      listingComplete:all.complete, membersFetched:all.members.length,
+      articleMembersAvailable:articles.length, subcategoriesComplete,
+      eligibleChildren:eligible.length, skippedStructuralChildren:subs.length-eligible.length});
+    return shuffle(eligible);
+  }
+  const children = await visit([root],0);
+  if (depth > 0) {
+    const grandchildren=[];
+    for (const child of children.slice(0,MAX_CHILDREN)) {
+      const path=[root,child.title];
+      for (const grandchild of await visit(path,1)) grandchildren.push([...path, grandchild.title]);
+    }
+    if (depth > 1) {
+      const possible=shuffle(grandchildren).find(path=>!seen.has(titleKey(path.at(-1))));
+      if (possible) await visit(possible,2);
+    }
+  }
+  // Round-robin depths, then categories within a depth, not proportional to size.
+  const depths = new Map();
+  for (const b of shuffle(buckets)) {
+    const d=b.path.length-1;
+    if (!depths.has(d)) depths.set(d,[]);
+    depths.get(d).push(b);
+  }
+  return {family, root, depths, depthCursor:0, depthOrder:shuffle([...depths.keys()]), bucketCursors:new Map(), count:0};
+}
+function nextCandidate(pool, seenMembers) {
+  const order=pool.depthOrder;
+  for (let i=0;i<order.length;i++) {
+    const d=order[pool.depthCursor++ % order.length], buckets=pool.depths.get(d);
+    for (let j=0;j<buckets.length;j++) {
+      const cursor=pool.bucketCursors.get(d)||0;
+      pool.bucketCursors.set(d,cursor+1);
+      const b=buckets[cursor % buckets.length];
+      while (b.members.length) {
+        const member=b.members.pop(), key=member.pageid || titleKey(member.title);
+        if (seenMembers.has(key)) continue;
+        seenMembers.add(key);
+        return {member,path:b.path, family:pool.family,root:pool.root};
+      }
+    }
+  }
+  return null;
+}
+function baselineReason(title,meta) {
+  if (hasBannedKeyword(title)) return 'keyword';
+  if (BLOCKED_PATTERNS.some(p=>p.test(title))) return 'pattern';
+  if (meta.length < MIN_LENGTH) return 'too_short';
+  if (meta.categories.some(c=>BANNED_CATEGORIES.some(b=>c.includes(b)))) return 'category';
+  return null;
+}
+const WORD_BOOST = BOOSTED_CATEGORY_KEYWORDS.map(k=>[k,new RegExp(`(?:^|[^\\p{L}\\p{N}])${escapeRegex(k)}s?(?:$|[^\\p{L}\\p{N}])`,'iu')]);
+function newFlags(categories,length) {
+  const biography=categories.some(c=>/^category:(?:living people|(?:\d{1,4}s?|\d{1,4} bc) (?:births|deaths)|(?:year|date) of (?:birth|death) (?:missing|unknown|uncertain).*)$/i.test(c));
+  const stub=categories.includes('category:all stub articles') || categories.some(c=>/\bstubs$/.test(c));
+  const matches={};
+  for(const c of categories) for(const [k,regex] of WORD_BOOST) if(regex.test(c)) matches[k]=(matches[k]||0)+1;
+  return {likelyBiography:biography, taggedStub:stub, below3000Bytes:length<3000,
+    wordAwareBoostScore:Object.values(matches).reduce((a,b)=>a+b,0),wordAwareMatchedBoostKeywords:matches};
+}
+async function takeFromPool(pool, target, run, seenMembers, seenCanonical) {
+  while (pool.count < target && run.records.length < run.requested) {
+    checkStop();
+    const batch=[];
+    const needed=Math.min(META_BATCH_SIZE,target-pool.count,run.requested-run.records.length);
+    while(batch.length<needed) {
+      const item=nextCandidate(pool,seenMembers);
+      if(!item) break;
+      batch.push(item);
+    }
+    if(!batch.length) return;
+    const metas=await fetchMetaBatch(batch.map(x=>x.member.title));
+    const byKey=new Map([...metas].map(([title,meta])=>[titleKey(title),meta]));
+    for(const item of batch) {
+      const meta=byKey.get(titleKey(item.member.title));
+      if(!meta) throw new Error(`No metadata for ${item.member.title}`);
+      if(meta.missing || meta.namespace !== 0 || !meta.pageid) {
+        run.skippedInvalidMembers++;
+        continue;
+      }
+      if(seenCanonical.has(meta.pageid)) {run.skippedDuplicateCanonical++; continue;}
+      seenCanonical.add(meta.pageid);
+      const title=meta.resolvedTitle, reason=baselineReason(title,meta);
+      run.records.push({title, pageid:meta.pageid, memberTitle:item.member.title,
+        length:meta.length,categories:meta.categories,missing:false,
+        boostScore:computeBoostScore(meta),matchedBoostKeywords:matchedBoostKeywords(meta.categories),
+        accepted:!reason,rejectionReason:reason,source:'targeted',selectionMode:null,
+        topicFamily:item.family,seedCategory:item.root,discoveryCategory:item.path.at(-1),
+        categoryPath:item.path,categoryDepth:item.path.length-1,
+        ...newFlags(meta.categories,meta.length),sampled_at:new Date().toISOString()});
+      pool.count++;
+    }
+    setStatus(`Targeted candidates: ${run.records.length}/${run.requested} • ${requestCount} API requests\nLast seed: ${pool.root}`);
+  }
+}
+function refreshButtons() {
+  for(const id of ['start','count','depth','seeds']) document.getElementById(id).disabled=activeRun;
+  document.getElementById('stop').disabled=!activeRun;
+  document.getElementById('download').disabled=!currentRun;
+}
+async function sampleTargetedArticles(total=1000, depth=2, seedsText=document.getElementById('seeds').value) {
+  if(activeRun) throw new Error('Already running.');
+  if(!Number.isSafeInteger(total)||total<1||total>10000) throw new Error('Count must be 1–10,000.');
+  if(![0,1,2].includes(depth)) throw new Error('Depth must be 0, 1 or 2.');
+  const groups=parseSeeds(seedsText);
+  const groupOrder=shuffle([...groups.keys()]);
+  const jobs=[];
+  groupOrder.forEach((family,i)=>{
+    const quota=Math.floor(total/groupOrder.length)+(i<total%groupOrder.length?1:0);
+    const roots=shuffle(groups.get(family));
+    roots.forEach((root,j)=>jobs.push({family,root,quota:Math.floor(quota/roots.length)+(j<quota%roots.length?1:0),round:j}));
+  });
+  jobs.sort((a,b)=>a.round-b.round);
+  activeRun=true;stopRequested=false;requestCount=0;lastRequestStarted=0;
+  const run=currentRun={kind:'targeted',requested:total,started_at:new Date().toISOString(),status:'running',
+    config:{baseline:'v3',MIN_LENGTH,BANNED_KEYWORDS,BANNED_CATEGORIES,BLOCKED_PATTERNS:BLOCKED_PATTERNS.map(p=>p.toString()),BOOSTED_CATEGORY_KEYWORDS,
+      seedGroups:Object.fromEntries(groups),maxDepth:depth,maxCategoryPages:MAX_CATEGORY_PAGES,maxChildren:MAX_CHILDREN,maxGrandchildrenPerSeed:1,
+      sampling:'family and seed quotas; depth/category round robin; full category lists only; unique canonical page IDs; top-up if a seed has insufficient members',
+      filtersApplied:'v3 only; proposed filters and word-aware scores are diagnostic flags',quotaPlan:jobs},
+    records:[],categoryExploration:[],skippedInvalidMembers:0,skippedDuplicateCanonical:0};
+  refreshButtons();
+  const listingCache=new Map(),seenMembers=new Set(),seenCanonical=new Set(),pools=[];
+  try {
+    for(const job of jobs) {
+      checkStop();
+      if(run.records.length>=total) break;
+      if(!job.quota) continue;
+      const pool=await exploreSeed(job.root,job.family,depth,listingCache,run);
+      pools.push(pool);
+      await takeFromPool(pool,job.quota,run,seenMembers,seenCanonical);
+    }
+    // Redistribute shortfalls within the already explored pools, not by unlimited crawling.
+    while(run.records.length<total) {
+      const before=run.records.length;
+      for(const pool of shuffle(pools)) {
+        if(run.records.length>=total) break;
+        await takeFromPool(pool,pool.count+5,run,seenMembers,seenCanonical);
+      }
+      if(run.records.length===before) break;
+    }
+    run.status=run.records.length===total?'complete':'exhausted';
+  } catch(error) {
+    run.status=stopRequested?'stopped':'error';run.error=formatError(error);console.warn(error);
+  } finally {
+    run.completed=run.records.length;run.apiRequests=requestCount;run.finished_at=new Date().toISOString();
+    run.seedResults=pools.map(p=>({family:p.family,root:p.root,records:p.count}));
+    activeRun=false;refreshButtons();
+    setStatus(`${run.status}: ${run.completed}/${total} candidates • ${requestCount} API requests\n${run.error||''}\nDownload the JSON to preserve results.`);
+  }
+  return run;
+}
+window.onload=()=>{
+  document.getElementById('seeds').value=Object.entries(DEFAULT_SEEDS).flatMap(([family,roots])=>roots.map(root=>`${family} | ${root}`)).join('\n');
+  document.getElementById('start').onclick=()=>sampleTargetedArticles(Number(document.getElementById('count').value),Number(document.getElementById('depth').value)).catch(showFatalError);
+  document.getElementById('stop').onclick=()=>{stopRequested=true;setStatus('Stopping after current operation…');};
+  document.getElementById('download').onclick=()=>{if(currentRun) downloadJson('wiki_targeted_candidates.json',{...currentRun,completed:currentRun.records.length,apiRequests:activeRun?requestCount:currentRun.apiRequests});};
+  refreshButtons();
+};
+</script></head><body>
+<h1>Targeted Wikipedia discovery</h1><p>Standalone experiment • v3 baseline filters and boost scoring • no access to live history, cache or rejection storage.</p>
+<section><h2>1. Choose category seeds</h2><p>One line per seed, in the format <code>Topic family | Category name</code>. Edit freely. The defaults are hypotheses, not verified category names.</p><textarea id="seeds" spellcheck="false" aria-label="Category seeds"></textarea><small>Balanced quotas by topic family, then by seed. Default depth 2 samples the seed, up to two child categories and one grandchild. A category with more than 1,500 returned members is skipped for article sampling; its subcategories can still be explored.</small></section>
+<section><h2>2. Collect candidates</h2><label>Count <input id="count" type="number" min="1" max="10000" value="1000"></label><label>Depth <select id="depth"><option value="0">0 — direct only</option><option value="1">1 — children</option><option value="2" selected>2 — grandchildren</option></select></label><div><button id="start">Sample targeted articles</button><button id="stop" disabled>Stop run</button><button id="download" disabled>Download targeted JSON</button></div><p id="status" role="status" aria-live="polite">Ready. Run this after the other diagnostics finish. Keep the tab open and download before leaving.</p></section>
+</body></html>
