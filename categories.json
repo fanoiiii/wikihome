@@ -1,0 +1,973 @@
+{
+  "version": "v6.0",
+  "sourceWeights": {
+    "targeted": 65,
+    "random": 30,
+    "curated": 5
+  },
+  "themeWeights": {
+    "insight": 30,
+    "natural": 20,
+    "mind": 20,
+    "math_concept": 10,
+    "math_advanced": 5,
+    "other": 15
+  },
+  "directShare": 0.5,
+  "seeds": [
+    {
+      "theme": "insight",
+      "category": "Category:Cognitive biases",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 183
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Memory biases",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 33
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Informal fallacies",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 41
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Relevance fallacies",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 30
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Barriers to critical thinking",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 36
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Heuristics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Psychological effects",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 11
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Misuse of statistics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 10
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 38
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Physical paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 32
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Philosophical paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 18
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Self-referential paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 17
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Decision-making paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 23
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Mathematical paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 25
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Probability theory paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 16
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Statistical paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 11
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Paradoxes in economics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 23
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Thought experiments",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Thought experiments in physics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Thought experiments in philosophy",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Optical illusions",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Rules of thumb",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Causal fallacies",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 18
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Inductive fallacies",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Syllogistic fallacies",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Genetic fallacies",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Appeals to emotion",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Logical paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 10
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Eponymous paradoxes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 25
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Dilemmas",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 8
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Cognitive inertia",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 18
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Social influence",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 14
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Misinformation",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Deception",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 30
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Decision theory",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 14
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Philosophical problems",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 17
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Behavioral economics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 10
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Probability problems",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Paradoxes of infinity",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 8
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Illusions",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 8
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Relativistic paradoxes",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Health paradoxes",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Behavioral finance",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Misconceptions",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 3
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Formal fallacies",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 5
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Verbal fallacies",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 8
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Atmospheric optical phenomena",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 23
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Physical phenomena",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 22
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Scientific laws",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Empirical laws",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Laws of thermodynamics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Quantum measurement",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 20
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Physics beyond the Standard Model",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 22
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Unsolved problems in physics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 30
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Unsolved problems in astronomy",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 14
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Black holes",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 16
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Concepts in astronomy",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 22
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Physical cosmological concepts",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Stellar phenomena",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Phases of matter",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Eponymous chemical rules",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Astronomical hypotheses",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 8
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Meteorological phenomena",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Optical phenomena",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 6
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Conservation laws",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Physical cosmology",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 26
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Fluid dynamics",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 23
+    },
+    {
+      "theme": "natural",
+      "category": "Category:General relativity",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Chemical reactions",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Memory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 88
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Cognition",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 40
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Cognitive psychology",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 23
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Reasoning",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Perception",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 36
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Psychological concepts",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 18
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Concepts in epistemology",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 36
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Concepts in logic",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 37
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Concepts in metaphysics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 28
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Concepts in the philosophy of mind",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 24
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Consciousness",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 14
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Theory of mind",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 11
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Metaphysics of mind",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 20
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Philosophy of science",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 33
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Cognitive neuroscience",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 10
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Neuropsychology",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Moral psychology",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 14
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Evolutionary psychology",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Unsolved problems in neuroscience",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Conceptions of self",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Concepts in social philosophy",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Concepts in ethics",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Social psychology",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 17
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Learning",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Motivation",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Emotion",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Cognitive disorders",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 1
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Recreational mathematics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Infinity",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Mathematical constants",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 10
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Symmetry",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 14
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Mathematical principles",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Mathematical problems",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 22
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Elementary geometry",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Game theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 15
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Probability theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 11
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Statistical laws",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 11
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Mathematical terminology",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Mathematical games",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "math_concept",
+      "category": "Category:Mathematical puzzles",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 1
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Algebraic geometry",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 36
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Functional analysis",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 16
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Topology",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 13
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Theorems in number theory",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 56
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Unsolved problems in mathematics",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 43
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Graph theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 17
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Group theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 30
+    },
+    {
+      "theme": "math_advanced",
+      "category": "Category:Number theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 39
+    },
+    {
+      "theme": "other",
+      "category": "Category:Principles",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 20
+    },
+    {
+      "theme": "other",
+      "category": "Category:Causality",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 12
+    },
+    {
+      "theme": "other",
+      "category": "Category:Adages",
+      "maxDepth": 3,
+      "origin": "v5 seed",
+      "metadataSupport": 39
+    },
+    {
+      "theme": "other",
+      "category": "Category:Information theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 21
+    },
+    {
+      "theme": "other",
+      "category": "Category:Dynamical systems",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 27
+    },
+    {
+      "theme": "other",
+      "category": "Category:Control theory",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 16
+    },
+    {
+      "theme": "other",
+      "category": "Category:Evolutionary biology",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 26
+    },
+    {
+      "theme": "other",
+      "category": "Category:Epidemiology",
+      "maxDepth": 1,
+      "origin": "v5 seed",
+      "metadataSupport": 9
+    },
+    {
+      "theme": "other",
+      "category": "Category:Biological concepts",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "other",
+      "category": "Category:Emergence",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 6
+    },
+    {
+      "theme": "other",
+      "category": "Category:Self-organization",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "other",
+      "category": "Category:Feedback",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 1
+    },
+    {
+      "theme": "other",
+      "category": "Category:Systems theory",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 6
+    },
+    {
+      "theme": "other",
+      "category": "Category:Scientific method",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 16
+    },
+    {
+      "theme": "other",
+      "category": "Category:Social phenomena",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 3
+    },
+    {
+      "theme": "other",
+      "category": "Category:Social concepts",
+      "maxDepth": 1,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 4
+    },
+    {
+      "theme": "other",
+      "category": "Category:Concepts in political philosophy",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "other",
+      "category": "Category:Concepts in the philosophy of language",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "other",
+      "category": "Category:Concepts in the philosophy of science",
+      "maxDepth": 3,
+      "origin": "manual diagnostic review",
+      "metadataSupport": 16
+    }
+  ],
+  "blockedBranches": [],
+  "notes": "Only manually approved seeds are used. Existing v5 seeds were narrowed; additional seeds appear in the uploaded v5 accepted-article metadata. Membership is checked live. maxDepth limits traversal, not direct sampling."
+}
