@@ -1,91 +1,85 @@
-WIKIHOME v6.0 — LIVE DISCOVERY
+WIKIHOME v6.1 — INDEPENDENT CATEGORY DRAWS
 
 INSTALL
-1. Keep your last v5 diagnostics export as a historical baseline.
-2. Unzip this package. Upload index.html, wiki_app.js, wiki_engine.js,
-   wiki_filters.js, categories.json, curated_titles.json and emergency.json
-   into the ROOT of the existing GitHub Pages repository, replacing index.html.
-   Upload all seven files in the same commit. README.txt is optional.
-3. After GitHub Pages deploys, open https://fanoiiii.github.io/wikihome/?manage=1
-   and hard-refresh. Run a small live simulation (e.g. 20 selections) and export.
-   The ordinary homepage URL is unchanged.
-4. Once verified, the obsolete v5 files can be removed: articles.json,
-   build_audit.json, database_builder.html, wiki_core_v5.js, seeds_v5.json,
-   and older diagnostic HTML pages. None is required by v6. Keep other repo
-   files unrelated to WikiHome. Save the v5 export before deleting its audit.
+1. Save a v6.0 combined diagnostic export for comparison.
+2. Upload all seven runtime files to the existing GitHub Pages repository root
+   in one commit (index.html, wiki_app.js, wiki_engine.js, wiki_filters.js,
+   categories.json, curated_titles.json, emergency.json). README.txt is optional.
+3. After GitHub Pages deploys, hard-refresh the management page:
+   https://fanoiiii.github.io/wikihome/?manage=1
+4. Run a 20-selection live simulation first, then export all diagnostics.
+   The main homepage URL is unchanged. The old database builder is not needed.
 
-NORMAL DISCOVERY
-- Choose a source on every selection: 65% live category discovery, 30% live
-  Wikipedia random articles, 5% curated titles. The percentages are requested
-  source probabilities; failures and fallback can change the delivered mix.
-- Targeted discovery chooses a theme and a manually approved seed in that theme.
-  Initial seed set: 136 (95 retained from v5 and 41 new, metadata-supported
-  additions). Broad or specialized roots may have a smaller traversal depth.
-  On a cache miss, approximately half the category paths attempt direct sampling;
-  the other half attempt randomized descent (up to three levels, within each
-  seed's limit). Empty child paths may return to a sampled ancestor. Cache reuse
-  means delivered depth frequencies need not be 50/50.
-- Follow continuation to finish category membership lists; skip categories whose
-  listing exceeds four API pages rather than sampling an alphabetic prefix.
-  Skip unsuitable category branches and cycles. Try a second batch from a
-  category if needed, then up to three distinct seeds within the requested theme.
-- Random discovery samples the article namespace via MediaWiki's random API.
-  Curated titles are sampled from 4,350 previously accepted original titles
-  (v5 theme labels retained only for choosing within this 5% source).
-  Both are screened using live metadata just like targeted discoveries.
-- Existing v5 screening logic is unchanged (minimum 3,000 wikitext bytes,
-  biography/stub/disambiguation/title/category/sports filters). Resolve aliases,
-  fetch ALL category continuation pages, include hidden categories in screening,
-  and keep hidden/maintenance categories out of discovery suggestions. Metadata
-  requests that fail or remain incomplete are recorded as API errors, not rejections.
-- Article classifier is retained as a diagnostic label; targeted selection uses
-  the seed's discovery theme, not the classifier. No popularity scoring.
-- Temporary cache: at most 40 screened candidates, 24-hour TTL; at most 24
-  complete category lists (or oversized-list markers), seven-day TTL. Cache is
-  refilled on demand before redirect, not in a background tab. No permanent
-  history exclusion, cooldown on visited articles, ranking, or rejection blacklist.
-- If a source fails, try other appropriate sources in the documented order and
-  log substitutions. Targeted/random fallback prefers the other live source,
-  not curated. API failures/rate-limit responses stop further network attempts
-  during that selection; a screened cached substitute may still be used. A small
-  historical emergency reserve (120 prevalidated v5 entries) is loaded only if
-  normal discovery fails; its metadata is historical, not newly verified. The
-  emergency source is separately counted and never part of the 65/30/5 allocation.
-- API queries are serialized at roughly one per second per engine. Per-selection
-  budget: 20 requests / 28 seconds, with an 8-second fetch timeout and separate
-  emergency file load. 429/503/maxlag responses establish a retry cooldown. No
-  tight retry loops. No pageview API calls.
+SELECTION
+- Every selection chooses the source independently: 65% live category discovery,
+  30% unrestricted Wikipedia random discovery, 5% original curated titles.
+  These are requested proportions; fallback substitutions are logged.
+- The 156 approved category roots are equally probable at each targeted draw.
+  The theme labels are informational/diagnostic only. Neither category nor
+  curated-title selection uses thematic weights. Curated sampling is uniform.
+- On a targeted cache miss, draw two starting categories independently, with
+  replacement. Explore the selected root directly about half the time; otherwise
+  attempt randomized subcategory descent within its existing depth limit (up to
+  three levels). Avoid cycles and previously existing blocked-branch patterns.
+  If a child path lacks pages, use a suitable ancestor within that draw.
+- Screen up to eight candidates per draw in a shared metadata batch. Retain at
+  most ONE passing article per draw, selected randomly; the other accepted
+  candidates are diagnostic only. If no draw succeeds, retry a second candidate
+  batch, then another pair of independent draws, subject to request/time limits.
+  Choose one retained article, leave any spare in the source's cache. Repeated
+  independent draws may land on the same category. No history-based exclusion.
+- Random discovery requests 24 random articles per batch; curated samples up to
+  eight titles from the existing 4,350 titles. Both use live screening.
+- All sources use title and metadata screening, including hidden categories,
+  minimum 3,000 wikitext bytes, stub/biography/disambiguation and sports filters.
+  v6.1 patches observed sports and music leaks (Olympics, dated tennis open
+  singles/doubles, pentathlon, kickboxing, discographies and musical groups).
+  No popularity scoring or article ranking. Classifier retained for diagnostics.
+- As before, category continuation is followed up to four pages; oversized
+  listings are skipped, not sampled from an alphabetical prefix. Metadata
+  continuation must complete before a candidate can pass. Requests are serialized
+  roughly one per second, with a 20-request / 28-second selection budget.
+  API rate limits and cooldown handling are unchanged. Emergency reserve remains
+  separately labelled historical material, rechecked against current rules.
 
-MANAGEMENT
-?manage=1: Open an article, run live simulation (1–250 selections), stop, export.
-Start with 20 selections for a deployment check. Live simulation is intentionally
-slower than v5's static in-memory simulation: it queries Wikipedia and screens
-new articles, using an isolated empty cache. It checkpoints every 10 selections
-and does not write real visit records or change the ordinary article cache. It
-stops early on rate limiting or a live API failure resulting in emergency use.
-Results include all attempts, candidates, category paths, related visible
-categories, initial title filters, metadata filters, requested vs delivered sources
-and themes, classifier labels, cache hits, errors, and timing. Tables persist
-across reloads if storage is available. Combined export includes last 300 real
-attempts and last 3 simulations in this browser, plus accessible legacy browser
-logs and current cache. Earlier exported v5 build audit remains a separate
-historical file; it is not downloaded/duplicated by v6.
+CACHE
+- Maximum 120 screened articles total, partitioned into targeted 72, random 36,
+  curated 12. These are upper limits, not refill targets. Refill only when a
+  selected source is empty. Targeted refills normally retain at most two articles,
+  so its actual buffer is usually much smaller than its capacity.
+- No age expiration on screened articles. Article cache is invalidated on the
+  v6.1 migration and future filter-version changes. Cached targeted articles from
+  removed roots or blocked paths are dropped. No theme-specific cache matching.
+- Category membership lists: up to 100 entries, refreshed on access if older
+  than 90 days. Most recently accessed lists are retained. Only memberships
+  expire, never the approved seed list itself. Existing unexpired v6.0 membership
+  listings can be reused after upgrade. No forced prefill or background work.
+- Cold targeted refills may take longer than before, and targeted cache hit rate
+  may decline: the tradeoff is substantially more independent category draws.
+  Measure live latency and diversity before further optimization.
 
-CATEGORY REVIEW
-Edit ONLY categories.json to add or remove manually approved roots. Entries have
-category, theme, maxDepth (0–3), origin and metadataSupport (informational).
-blockedBranches is a list of exact category names to avoid traversing. Built-in
-branch avoidance also applies. Update this list based on manual diagnostic review;
-new categories are recorded automatically but are NEVER auto-promoted. Weights
-must remain positive and sum to 100. Change config in one commit; the cache is
-invalidated automatically when its configuration signature changes.
+MANAGEMENT AND DIAGNOSTICS
+- Open an article, run live simulation (1–250 selections), stop, export.
+- Simulations have an independent empty cache, checkpoint every ten selections,
+  do not redirect, and do not affect normal visit history or article cache.
+  They stop on cooldown or API failure leading to emergency substitution.
+- Combined export includes last 300 live attempts, last three simulations,
+  current cache and accessible legacy history. Existing v6.0 stored diagnostics
+  are retained alongside new records; engine versions and simulation configs
+  distinguish versions. Save old exports separately before new simulations
+  roll them out of the retained history.
+- New diagnostics include independent category draw IDs, per-draw retained
+  counts, unique targeted roots, and accepted-vs-buffered candidate distinction.
+  Category paths, related categories, rejection reasons, timing and fallback
+  remain available. Pageviews are not collected in the live code; evaluate
+  retrospectively during manual review.
+- Edit categories.json only to add/remove approved roots. All 20 approved
+  additions from the two v6.0 diagnostic reviews are included, supported by
+  accepted-article metadata. Live category membership/availability is checked
+  on demand. No automatic promotion. No new depth restriction was imposed.
 
-STORAGE AND TESTING
-Browser IndexedDB is optional. When unavailable, live discovery still functions;
-cache and diagnostics are tab-local and will not survive navigation. Export from
-management before closing a tab if persistent storage is unavailable. Old logs
-are read best-effort. The diagnostics record selections/redirect attempts, not
-proof of reading. No popularity data is fetched; assess separately during review.
-Engine and UI logic passed automated tests with mocked API/storage/DOM responses.
-Live API and full browser end-to-end testing were unavailable in the build
-container. The small deployment simulation is the first real integration test.
+TESTING
+JavaScript syntax checks and deterministic mocked-API engine checks passed,
+including source weights, one retained article per independent draw, category
+coverage, all three sources, cache expiry/migration and observed filtering leaks.
+Live Wikipedia requests and browser deployment have not been verified here.

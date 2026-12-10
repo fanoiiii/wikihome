@@ -1,17 +1,9 @@
 {
-  "version": "v6.0",
+  "version": "v6.1",
   "sourceWeights": {
     "targeted": 65,
     "random": 30,
     "curated": 5
-  },
-  "themeWeights": {
-    "insight": 30,
-    "natural": 20,
-    "mind": 20,
-    "math_concept": 10,
-    "math_advanced": 5,
-    "other": 15
   },
   "directShare": 0.5,
   "seeds": [
@@ -966,8 +958,148 @@
       "maxDepth": 3,
       "origin": "manual diagnostic review",
       "metadataSupport": 16
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Magical thinking",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Coincidence",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Paradoxes of naive set theory",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 5
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Impossible objects",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 1
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Auditory illusions",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 1
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Supertasks",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 7
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Economics effects",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 8
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Ambiguity",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 4
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Critical thinking skills",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Oxymorons",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 3
+    },
+    {
+      "theme": "insight",
+      "category": "Category:Paradoxes of set theory",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Psychological theories",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 3
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Metaphysical principles",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 6
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Subjective experience",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 3
+    },
+    {
+      "theme": "mind",
+      "category": "Category:Epistemology of science",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 3
+    },
+    {
+      "theme": "other",
+      "category": "Category:Complex systems theory",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "other",
+      "category": "Category:Causal inference",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "other",
+      "category": "Category:Metascience",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 2
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Exotic matter",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 5
+    },
+    {
+      "theme": "natural",
+      "category": "Category:Phase transitions",
+      "maxDepth": 3,
+      "origin": "user-approved v6 diagnostic review",
+      "metadataSupport": 3
     }
   ],
   "blockedBranches": [],
-  "notes": "Only manually approved seeds are used. Existing v5 seeds were narrowed; additional seeds appear in the uploaded v5 accepted-article metadata. Membership is checked live. maxDepth limits traversal, not direct sampling."
+  "notes": "Uniform random seed draws; themes are informational only. Only manually approved seeds are used. maxDepth limits traversal, not direct sampling. New categories are checked live; empty or missing roots are logged."
 }
